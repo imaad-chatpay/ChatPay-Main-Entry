@@ -24,9 +24,20 @@ async def fetch_voice_bytes(file_id: str) -> bytes:
     async with httpx.AsyncClient() as client:
         try:
             # 1) get file_path
-            r1 = await client.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getFile",
-                                params={"file_id": file_id})
-            file_path = r1.json()["result"]["file_path"]
+            r1 = await client.get(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/getFile",
+                params={"file_id": file_id},
+            )
+            try:
+                j = r1.json()
+            except Exception:
+                j = {"_non_json": r1.text}
+
+            if r1.status_code != 200 or not j.get("ok"):
+                print("ERR_TELEGRAM_GETFILE_RESP", {"status": r1.status_code, "body": j})
+                raise RuntimeError(f"getFile failed: {j}")
+
+            file_path = j["result"]["file_path"]
 
         except Exception as e:
             print("ERR_TELEGRAM_GETFILE", {"file_id": file_id, "status": getattr(r1, "status_code", None), "err": repr(e)})
