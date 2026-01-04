@@ -74,7 +74,7 @@ async def telegram_webhook(request: Request, x_telegram_bot_api_secret_token: st
             audio_bytes = await fetch_voice_bytes(file_id)
         except Exception as e:
             print("ERR_FETCH_VOICE_BYTES", {"file_id": file_id, "err": repr(e)})
-            raise
+            return {"ok": True}
 
         buf = io.BytesIO(audio_bytes)
         buf.name = "voice.ogg"
